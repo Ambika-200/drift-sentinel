@@ -1,0 +1,15 @@
+Project: College Event Management System
+
+REQ-01: Users must be able to register an account.
+
+REQ-02: Users must be able to log in securely.
+
+REQ-03: Users must be able to reset forgotten passwords.
+
+REQ-04: Admin must be able to create and manage events.
+
+REQ-05: Users must be able to register for events.
+
+REQ-06: System must send email confirmation after registration.
+
+REQ-07: Admin must be able to view registered participants.

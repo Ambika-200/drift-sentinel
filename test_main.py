@@ -1,4 +1,8 @@
+import io
+import zipfile
+import pytest
 
+from main import scan_uploaded_zip
 from main import extract_requirements
 from main import validate_requirement_format
 from main import check_requirement_quality
@@ -916,3 +920,89 @@ def test_trace_requirements_returns_evidence_snippets():
     assert snippets[0]["line_number"] == 1
     assert "login_user" in snippets[0]["content"]
     assert "login" in snippets[0]["matched_keywords"]
+
+def create_test_zip(files):
+    """Create an in-memory ZIP archive for testing."""
+    buffer = io.BytesIO()
+
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for filename, content in files.items():
+            archive.writestr(filename, content)
+
+    return buffer.getvalue()
+
+
+def test_scan_uploaded_zip_reads_supported_files():
+
+    zip_content = create_test_zip({
+        "main.py": "print('hello')",
+        "app.java": "class App {}",
+        "script.js": "console.log('hello')"
+    })
+
+    result = scan_uploaded_zip(zip_content)
+
+    assert len(result) == 3
+
+    found_files = {item["file"] for item in result}
+
+    assert found_files == {
+        "main.py",
+        "app.java",
+        "script.js"
+    }
+
+
+def test_scan_uploaded_zip_ignores_dependency_folders():
+
+    zip_content = create_test_zip({
+        "main.py": "print('main')",
+        "venv/unwanted.py": "print('ignored')",
+        "node_modules/library.js": "console.log('ignored')"
+    })
+
+    result = scan_uploaded_zip(zip_content)
+
+    assert len(result) == 1
+    assert result[0]["file"] == "main.py"
+
+
+def test_scan_uploaded_zip_rejects_empty_archive_content():
+
+    with pytest.raises(ValueError, match="empty"):
+        scan_uploaded_zip(b"")
+
+
+def test_scan_uploaded_zip_rejects_invalid_zip():
+
+    with pytest.raises(ValueError, match="valid ZIP"):
+        scan_uploaded_zip(b"this is not a zip file")
+
+
+def test_scan_uploaded_zip_rejects_path_traversal():
+
+    zip_content = create_test_zip({
+        "../outside.py": "print('unsafe')"
+    })
+
+    with pytest.raises(ValueError, match="unsafe file path"):
+        scan_uploaded_zip(zip_content)
+
+
+def test_scan_uploaded_zip_rejects_unsupported_files_only():
+
+    zip_content = create_test_zip({
+        "notes.txt": "Some notes",
+        "image.png": "fake image content"
+    })
+
+    with pytest.raises(ValueError, match="supported source code"):
+        scan_uploaded_zip(zip_content)
+
+
+def test_scan_uploaded_zip_rejects_oversized_archive():
+
+    oversized_content = b"A" * (20 * 1024 * 1024 + 1)
+
+    with pytest.raises(ValueError, match="20 MB limit"):
+        scan_uploaded_zip(oversized_content)

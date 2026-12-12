@@ -1,3 +1,4 @@
+
 from sentence_transformers import SentenceTransformer, util
 import chromadb
 import re
@@ -242,15 +243,56 @@ def ingest_project_files(
 
 
 # ============================================================
-# 7. REQUIREMENT-AWARE QUERY EXPANSION
+# 7. REQUIREMENT INTENT DETECTION
 # ============================================================
 
-def build_retrieval_queries(query: str) -> list[str]:
+def detect_requirement_intent(query: str) -> str:
 
-    query_lower = query.lower()
-    expanded_queries = [query]
+    text = query.lower()
 
-    if any(term in query_lower for term in [
+    # OTP must be detected before generic authentication.
+    otp_patterns = [
+        r"\botp\b",
+        r"one[- ]time password",
+        r"one[- ]time code",
+        r"one[- ]time passcode",
+        r"\b2fa\b",
+        r"two[- ]factor authentication",
+        r"\btotp\b"
+    ]
+
+    if any(re.search(pattern, text) for pattern in otp_patterns):
+        return "otp"
+
+    change_password_patterns = [
+        r"\bchange password\b",
+        r"\bchange their password\b",
+        r"\bupdate password\b",
+        r"\bupdate their password\b",
+        r"\bmodify password\b",
+        r"\bmodify their password\b",
+        r"\bcurrent password\b",
+        r"\bold password\b"
+    ]
+
+    if any(
+        re.search(pattern, text)
+        for pattern in change_password_patterns
+    ):
+        return "change_password"
+
+    password_reset_patterns = [
+        "password reset",
+        "reset password",
+        "forgotten password",
+        "forgot password",
+        "forgotten their password"
+    ]
+
+    if any(term in text for term in password_reset_patterns):
+        return "password_reset"
+
+    registration_patterns = [
         "register an account",
         "register a new account",
         "register new account",
@@ -258,86 +300,235 @@ def build_retrieval_queries(query: str) -> list[str]:
         "create account",
         "create an account",
         "user registration"
+    ]
+
+    if any(term in text for term in registration_patterns):
+        return "account_registration"
+
+    event_registration_patterns = [
+        "event registration",
+        "register for an event",
+        "register for events",
+        "register in an event"
+    ]
+
+    if any(term in text for term in event_registration_patterns):
+        return "event_registration"
+
+    if any(term in text for term in [
+        "email confirmation",
+        "confirmation email",
+        "email notification"
     ]):
+        return "email_confirmation"
 
-        expanded_queries.append(
-            query + " user creation validate email password "
-            "hash password insert users database save user"
-        )
+    if any(term in text for term in [
+        "registered participants",
+        "view participants",
+        "view registered users",
+        "event participants"
+    ]):
+        return "participant_view"
 
-    elif any(term in query_lower for term in [
+    if any(term in text for term in [
         "login",
         "log in",
         "sign in",
         "authenticate",
         "authentication"
     ]):
+        return "login"
 
-        expanded_queries.append(
-            query + " authenticate user verify credentials "
+    if any(term in text for term in [
+        "payment",
+        "payments",
+        "checkout",
+        "transaction",
+        "billing"
+    ]):
+        return "payment"
+
+    return "general"
+
+
+# ============================================================
+# 8. REQUIREMENT-AWARE QUERY EXPANSION
+# ============================================================
+
+def build_retrieval_queries(query: str) -> list[str]:
+
+    intent = detect_requirement_intent(query)
+
+    expanded_queries = [query]
+
+    expansions = {
+
+        "otp": (
+            "generate random one-time verification code "
+            "create OTP store code securely "
+            "code expiration expiry verify submitted code "
+            "invalidate used code"
+        ),
+
+        "change_password": (
+            "authenticated user verify current existing password "
+            "check old password hash new password "
+            "update stored password hash in database "
+            "change password while logged in"
+        ),
+
+        "password_reset": (
+            "generate password reset token verify recovery token "
+            "token expiration expiry hash new password "
+            "update password in database"
+        ),
+
+        "account_registration": (
+            "user creation validate email password "
+            "hash password insert users database save user"
+        ),
+
+        "login": (
+            "authenticate user verify credentials "
             "check password bcrypt checkpw database query"
-        )
+        ),
 
-    elif any(term in query_lower for term in [
-        "event registration",
-        "register for an event",
-        "register for events",
-        "register in an event"
-    ]):
-
-        expanded_queries.append(
-            query + " check event student role insert into "
+        "event_registration": (
+            "check event student role insert into "
             "registrations duplicate registration database"
-        )
+        ),
 
-    elif any(term in query_lower for term in [
-        "email confirmation",
-        "confirmation email",
-        "email notification"
-    ]):
-
-        expanded_queries.append(
-            query + " send email SMTP email service "
+        "email_confirmation": (
+            "send email SMTP email service "
             "email message delivery notification"
-        )
+        ),
 
-    elif any(term in query_lower for term in [
-        "registered participants",
-        "view participants",
-        "view registered users",
-        "event participants"
-    ]):
-
-        expanded_queries.append(
-            query + " SELECT FROM registrations JOIN events "
+        "participant_view": (
+            "SELECT FROM registrations JOIN events "
             "fetchall participants list registered users"
-        )
+        ),
 
-    elif any(term in query_lower for term in [
-        "password reset",
-        "reset password",
-        "forgotten password",
-        "forgot password"
-    ]):
-
-        expanded_queries.append(
-            query + " generate reset token verify token "
-            "password expiry hash new password update database"
+        "payment": (
+            "payment gateway process transaction "
+            "payment intent charge capture payment result"
         )
+    }
+
+    expansion = expansions.get(intent)
+
+    if expansion:
+        expanded_queries.append(query + " " + expansion)
 
     return expanded_queries
 
 
 # ============================================================
-# 8. SEMANTIC EVIDENCE RETRIEVAL
+# 9. FEATURE-AWARE RETRIEVAL ADJUSTMENT
 # ============================================================
 
+def adjust_score_for_intent(
+    intent: str,
+    file_path: str,
+    code: str,
+    score: float
+) -> float:
 
+    path = (file_path or "").lower()
+    content = (code or "").lower()
+
+    if intent == "otp":
+
+        otp_indicators = [
+            "otp",
+            "one_time",
+            "one-time",
+            "totp",
+            "verification_code",
+            "verification code",
+            "generate_otp",
+            "verify_otp",
+            "otp_expiry",
+            "otp_expiration"
+        ]
+
+        has_otp_evidence = any(
+            term in path or term in content
+            for term in otp_indicators
+        )
+
+        if not has_otp_evidence:
+            score -= 0.25
+
+    elif intent == "change_password":
+
+        current_password_indicators = [
+            "current_password",
+            "current password",
+            "old_password",
+            "old password",
+            "verify_current_password",
+            "check_current_password",
+            "change_password",
+            "update_password"
+        ]
+
+        password_update_indicators = [
+            "update_password",
+            "change_password",
+            "password_hash",
+            "new_password",
+            "update users",
+            "update user"
+        ]
+
+        has_current_password_check = any(
+            term in content
+            for term in current_password_indicators
+        )
+
+        has_password_update = any(
+            term in content
+            for term in password_update_indicators
+        )
+
+        # A password-reset file is not automatically a
+        # change-password implementation.
+        if not (
+            has_current_password_check
+            and has_password_update
+        ):
+            score -= 0.25
+
+    elif intent == "password_reset":
+
+        reset_indicators = [
+            "reset_token",
+            "reset token",
+            "password_reset",
+            "password reset",
+            "forgot_password",
+            "forgot password",
+            "token_expiry",
+            "token expiration"
+        ]
+
+        if not any(
+            term in path or term in content
+            for term in reset_indicators
+        ):
+            score -= 0.12
+
+    return max(0.0, score)
+
+
+# ============================================================
+# 10. SEMANTIC EVIDENCE RETRIEVAL
+# ============================================================
 
 def retrieve_evidence(
     query: str,
     top_k: int = 3,
-    min_similarity: float = 0.38,
+    min_similarity: float = 0.30,
     project_id: str = "default"
 ):
 
@@ -360,6 +551,7 @@ def retrieve_evidence(
         return []
 
     search_queries = build_retrieval_queries(query)
+    intent = detect_requirement_intent(query)
 
     candidate_count = min(top_k * 4, total_records)
 
@@ -419,7 +611,6 @@ def retrieve_evidence(
         original_score = evidence["original_similarity"]
         expanded_score = evidence["expanded_similarity"]
 
-        # If there is no expanded query, use the original score.
         if len(search_queries) == 1:
 
             combined_score = original_score
@@ -445,7 +636,12 @@ def retrieve_evidence(
         if is_test_file:
             combined_score -= 0.06
 
-        combined_score = max(0.0, combined_score)
+        combined_score = adjust_score_for_intent(
+            intent=intent,
+            file_path=file_path,
+            code=evidence.get("code", ""),
+            score=combined_score
+        )
 
         evidence["similarity_score"] = round(
             combined_score, 4
@@ -460,9 +656,9 @@ def retrieve_evidence(
         )
 
         evidence["is_test_file"] = is_test_file
+        evidence["detected_intent"] = intent
 
         if combined_score >= min_similarity:
-
             ranked_evidence.append(evidence)
 
     ranked_evidence.sort(
@@ -473,9 +669,8 @@ def retrieve_evidence(
     return ranked_evidence[:top_k]
 
 
-
 # ============================================================
-# 9. EVIDENCE VERIFICATION V2
+# 11. EVIDENCE VERIFICATION
 # ============================================================
 
 def verify_evidence(
@@ -532,7 +727,9 @@ def verify_evidence(
     lines = [
         line.strip()
         for line in code.splitlines()
-        if line.strip() and not line.strip().startswith("#")
+        if line.strip()
+        and not line.strip().startswith("#")
+        and not line.strip().startswith("//")
     ]
 
     structural_patterns = [
@@ -554,6 +751,17 @@ def verify_evidence(
         r'^raise\s+NotImplementedError'
     ]
 
+    ignored_patterns = [
+        r'^\s*import\s+',
+        r'^\s*from\s+[\w.]+\s+import\s+',
+        r'^\s*#',
+        r'^\s*//',
+        r'^\s*/\*',
+        r'^\s*\*',
+        r'^\s*"""',
+        r"^\s*'''"
+    ]
+
     meaningful_statements = []
 
     for line in lines:
@@ -568,7 +776,12 @@ def verify_evidence(
             for pattern in placeholder_patterns
         )
 
-        if not is_structural and not is_placeholder:
+        is_ignored = any(
+            re.search(pattern, line, re.IGNORECASE)
+            for pattern in ignored_patterns
+        )
+
+        if not is_structural and not is_placeholder and not is_ignored:
             meaningful_statements.append(line)
 
     if not meaningful_statements:
@@ -576,20 +789,20 @@ def verify_evidence(
         add_check(
             "Meaningful implementation logic",
             False,
-            "Only structural, placeholder, or output statements were found.",
+            "Only imports, structural declarations, comments, or placeholders were found.",
             "Add executable implementation logic."
         )
 
         return result(
             "Insufficient Evidence",
-            "The retrieved code contains only structural, placeholder, or output statements.",
+            "The retrieved code does not contain meaningful implementation logic.",
             "No meaningful implementation logic was identified."
         )
 
     add_check(
         "Meaningful implementation logic",
         True,
-        "Executable code beyond basic placeholders was identified."
+        "Executable statements beyond imports and basic placeholders were identified."
     )
 
     if not requirement:
@@ -602,29 +815,179 @@ def verify_evidence(
 
     requirement_text = requirement.lower()
     code_text = "\n".join(lines).lower()
-
-    executable_lines = [
-        line for line in lines
-        if not re.search(
-            r'^(async\s+)?def\s+\w+\s*\(',
-            line,
-            re.IGNORECASE
-        )
-        and not re.search(
-            r'^(export\s+)?(async\s+)?function\s+\w+\s*\(',
-            line,
-            re.IGNORECASE
-        )
-        and not re.search(
-            r'^(public|private|protected|static|final|void|int|boolean|String|double|float)\s+\w+\s*\([^;]*\)\s*\{?\s*$',
-            line
-        )
-    ]
-
-    executable_code = "\n".join(executable_lines).lower()
+    executable_code = "\n".join(meaningful_statements).lower()
 
     # --------------------------------------------------------
-    # 1. LOGIN VERIFICATION
+    # 1. OTP VERIFICATION
+    # --------------------------------------------------------
+
+    intent = detect_requirement_intent(requirement)
+
+    if intent == "otp":
+
+        generation_patterns = [
+            r'\bsecrets\.(choice|randbelow|token)\w*\s*\(',
+            r'\brandom\.(randint|choice|randrange)\s*\(',
+            r'\bgenerate_otp\s*\(',
+            r'\bcreate_otp\s*\(',
+            r'\bsecrets\b'
+        ]
+
+        storage_patterns = [
+            r'\bset\s*\(',
+            r'\binsert\s+into\b',
+            r'\bupdate\s+\w+',
+            r'\bredis\b',
+            r'\botp\s*=',
+            r'\bverification_code\s*='
+        ]
+
+        expiry_patterns = [
+            r'\bexpire\w*\s*\(',
+            r'\bexpires_at\b',
+            r'\bexpiry\b',
+            r'\bexpiration\b',
+            r'\btimedelta\b',
+            r'\bttl\b',
+            r'\btime\.time\s*\('
+        ]
+
+        verification_patterns = [
+            r'\bverify_otp\s*\(',
+            r'\bcheck_otp\s*\(',
+            r'\bvalidate_otp\s*\(',
+            r'\bverification_code\b',
+            r'\botp\s*==',
+            r'\bcompare_digest\s*\('
+        ]
+
+        has_generation = any(
+            re.search(pattern, executable_code)
+            for pattern in generation_patterns
+        )
+
+        has_storage = any(
+            re.search(pattern, executable_code)
+            for pattern in storage_patterns
+        )
+
+        has_expiry = any(
+            re.search(pattern, executable_code)
+            for pattern in expiry_patterns
+        )
+
+        has_verification = any(
+            re.search(pattern, executable_code)
+            for pattern in verification_patterns
+        )
+
+        add_check(
+            "OTP generation",
+            has_generation,
+            "OTP generation logic was identified." if has_generation
+            else "No OTP generation operation was identified.",
+            "Generate a unique one-time verification code."
+        )
+
+        add_check(
+            "OTP storage",
+            has_storage,
+            "A possible OTP storage operation was identified." if has_storage
+            else "No OTP storage operation was identified.",
+            "Store the generated verification code securely."
+        )
+
+        add_check(
+            "OTP expiry",
+            has_expiry,
+            "An expiry or time-to-live operation was identified." if has_expiry
+            else "No OTP expiry operation was identified.",
+            "Add an expiry time for the one-time code."
+        )
+
+        add_check(
+            "OTP verification",
+            has_verification,
+            "OTP verification logic was identified." if has_verification
+            else "No OTP verification operation was identified.",
+            "Verify the submitted code against the stored code."
+        )
+
+    # --------------------------------------------------------
+    # 2. CHANGE-PASSWORD VERIFICATION
+    # --------------------------------------------------------
+
+    if intent == "change_password":
+
+        current_password_patterns = [
+            r'\bcurrent_password\b',
+            r'\bold_password\b',
+            r'\bverify_current_password\s*\(',
+            r'\bcheck_current_password\s*\(',
+            r'\bcheck_password\s*\(',
+            r'\bcheckpw\s*\(',
+            r'\bverify\s*\(',
+            r'\bcompare_digest\s*\('
+        ]
+
+        new_password_patterns = [
+            r'\bnew_password\b',
+            r'\bupdated_password\b',
+            r'\bpassword_hash\b',
+            r'\bhashpw\s*\(',
+            r'\bgenerate_password_hash\s*\(',
+            r'\bupdate_password\s*\('
+        ]
+
+        persistence_patterns = [
+            r'\bupdate\s+\w+',
+            r'\.update\s*\(',
+            r'\.save\s*\(',
+            r'\.commit\s*\(',
+            r'\bpassword_hash\s*='
+        ]
+
+        has_current_password_check = any(
+            re.search(pattern, executable_code)
+            for pattern in current_password_patterns
+        )
+
+        has_new_password_logic = any(
+            re.search(pattern, executable_code)
+            for pattern in new_password_patterns
+        )
+
+        has_password_persistence = any(
+            re.search(pattern, executable_code)
+            for pattern in persistence_patterns
+        )
+
+        add_check(
+            "Current-password verification",
+            has_current_password_check,
+            "Current-password verification logic was identified." if has_current_password_check
+            else "No current-password verification was identified.",
+            "Verify the authenticated user's current password."
+        )
+
+        add_check(
+            "New-password processing",
+            has_new_password_logic,
+            "New-password processing or hashing was identified." if has_new_password_logic
+            else "No new-password processing was identified.",
+            "Process and securely hash the new password."
+        )
+
+        add_check(
+            "Password persistence",
+            has_password_persistence,
+            "A possible password update operation was identified." if has_password_persistence
+            else "No password update operation was identified.",
+            "Save the updated password hash to persistent storage."
+        )
+
+    # --------------------------------------------------------
+    # 3. LOGIN VERIFICATION
     # --------------------------------------------------------
 
     login_keywords = [
@@ -635,9 +998,12 @@ def verify_evidence(
         "sign in"
     ]
 
-    is_login_requirement = any(
-        keyword in requirement_text
-        for keyword in login_keywords
+    is_login_requirement = (
+        intent == "login"
+        or (
+            intent == "general"
+            and any(term in requirement_text for term in login_keywords)
+        )
     )
 
     if is_login_requirement:
@@ -665,16 +1031,14 @@ def verify_evidence(
         add_check(
             "Credential verification",
             has_authentication,
-            (
-                "Password or credential verification logic was identified."
-                if has_authentication
-                else "No credential verification operation was identified."
-            ),
+            "Password or credential verification logic was identified."
+            if has_authentication
+            else "No credential verification operation was identified.",
             "Add password or credential verification logic."
         )
 
     # --------------------------------------------------------
-    # 2. ACCOUNT REGISTRATION VERIFICATION
+    # 4. ACCOUNT REGISTRATION
     # --------------------------------------------------------
 
     account_registration_keywords = [
@@ -693,9 +1057,12 @@ def verify_evidence(
         "user sign up"
     ]
 
-    is_account_registration = any(
-        keyword in requirement_text
-        for keyword in account_registration_keywords
+    is_account_registration = (
+        intent == "account_registration"
+        or any(
+            keyword in requirement_text
+            for keyword in account_registration_keywords
+        )
     )
 
     if is_account_registration:
@@ -739,31 +1106,23 @@ def verify_evidence(
         add_check(
             "Registration validation",
             has_validation,
-            (
-                "A validation operation was identified."
-                if has_validation
-                else (
-                    "Validation appears to return success unconditionally."
-                    if has_fake_validation
-                    else "No registration validation operation was identified."
-                )
-            ),
+            "A validation operation was identified."
+            if has_validation
+            else "No meaningful registration validation was identified.",
             "Add meaningful validation for registration details."
         )
 
         add_check(
             "Account persistence",
             has_persistence,
-            (
-                "A database or persistence operation was identified."
-                if has_persistence
-                else "No account storage operation was identified."
-            ),
+            "A database or persistence operation was identified."
+            if has_persistence
+            else "No account storage operation was identified.",
             "Add an operation that saves the new account."
         )
 
     # --------------------------------------------------------
-    # 3. EVENT REGISTRATION VERIFICATION
+    # 5. EVENT REGISTRATION
     # --------------------------------------------------------
 
     event_registration_keywords = [
@@ -776,9 +1135,12 @@ def verify_evidence(
         "user registers for an event"
     ]
 
-    is_event_registration = any(
-        keyword in requirement_text
-        for keyword in event_registration_keywords
+    is_event_registration = (
+        intent == "event_registration"
+        or any(
+            keyword in requirement_text
+            for keyword in event_registration_keywords
+        )
     )
 
     if is_event_registration:
@@ -810,27 +1172,23 @@ def verify_evidence(
         add_check(
             "Event and user validation",
             has_event_validation,
-            (
-                "Event or user validation logic was identified."
-                if has_event_validation
-                else "Event or user validation was not identified."
-            ),
+            "Event or user validation logic was identified."
+            if has_event_validation
+            else "Event or user validation was not identified.",
             "Check that the user and event are valid before registration."
         )
 
         add_check(
             "Event registration storage",
             has_event_persistence,
-            (
-                "An event registration storage operation was identified."
-                if has_event_persistence
-                else "No event registration storage operation was identified."
-            ),
+            "An event registration storage operation was identified."
+            if has_event_persistence
+            else "No event registration storage operation was identified.",
             "Add an operation that stores the event registration."
         )
 
     # --------------------------------------------------------
-    # 4. EMAIL CONFIRMATION VERIFICATION
+    # 6. EMAIL CONFIRMATION
     # --------------------------------------------------------
 
     email_confirmation_keywords = [
@@ -842,9 +1200,12 @@ def verify_evidence(
         "email confirmation after registration"
     ]
 
-    is_email_confirmation = any(
-        keyword in requirement_text
-        for keyword in email_confirmation_keywords
+    is_email_confirmation = (
+        intent == "email_confirmation"
+        or any(
+            keyword in requirement_text
+            for keyword in email_confirmation_keywords
+        )
     )
 
     if is_email_confirmation:
@@ -885,20 +1246,18 @@ def verify_evidence(
         add_check(
             "Actual email delivery",
             actual_delivery,
-            (
-                "An email delivery operation was identified."
-                if actual_delivery
-                else (
-                    "Email output appears to be simulated."
-                    if has_simulated_email
-                    else "No actual email delivery operation was identified."
-                )
+            "An email delivery operation was identified."
+            if actual_delivery
+            else (
+                "Email output appears to be simulated."
+                if has_simulated_email
+                else "No actual email delivery operation was identified."
             ),
             "Implement actual email delivery instead of only printing or recording an email."
         )
 
     # --------------------------------------------------------
-    # 5. ADMIN PARTICIPANT VIEWING VERIFICATION
+    # 7. ADMIN PARTICIPANT VIEWING
     # --------------------------------------------------------
 
     participant_view_keywords = [
@@ -911,9 +1270,12 @@ def verify_evidence(
         "admin view registered participants"
     ]
 
-    is_participant_view = any(
-        keyword in requirement_text
-        for keyword in participant_view_keywords
+    is_participant_view = (
+        intent == "participant_view"
+        or any(
+            keyword in requirement_text
+            for keyword in participant_view_keywords
+        )
     )
 
     if is_participant_view:
@@ -938,27 +1300,23 @@ def verify_evidence(
         add_check(
             "Participant retrieval query",
             has_participant_query,
-            (
-                "A query involving event registrations was identified."
-                if has_participant_query
-                else "No participant retrieval query was identified."
-            ),
+            "A query involving event registrations was identified."
+            if has_participant_query
+            else "No participant retrieval query was identified.",
             "Add a query that retrieves registered participants."
         )
 
         add_check(
             "Participant result handling",
             has_participant_result,
-            (
-                "Retrieved participant results are handled."
-                if has_participant_result
-                else "Participant query result handling was not identified."
-            ),
+            "Retrieved participant results are handled."
+            if has_participant_result
+            else "Participant query result handling was not identified.",
             "Fetch and return the participant records."
         )
 
     # --------------------------------------------------------
-    # 6. DELETION VERIFICATION
+    # 8. DELETION
     # --------------------------------------------------------
 
     deletion_keywords = [
@@ -992,16 +1350,14 @@ def verify_evidence(
         add_check(
             "Deletion operation",
             has_deletion,
-            (
-                "An actual deletion operation was identified."
-                if has_deletion
-                else "No deletion operation was identified."
-            ),
+            "An actual deletion operation was identified."
+            if has_deletion
+            else "No deletion operation was identified.",
             "Add an operation that deletes or removes the requested data."
         )
 
     # --------------------------------------------------------
-    # 7. PAYMENT VERIFICATION
+    # 9. PAYMENT
     # --------------------------------------------------------
 
     payment_keywords = [
@@ -1013,9 +1369,12 @@ def verify_evidence(
         "billing"
     ]
 
-    is_payment_requirement = any(
-        keyword in requirement_text
-        for keyword in payment_keywords
+    is_payment_requirement = (
+        intent == "payment"
+        or any(
+            keyword in requirement_text
+            for keyword in payment_keywords
+        )
     )
 
     if is_payment_requirement:
@@ -1042,34 +1401,30 @@ def verify_evidence(
 
         handles_payment_result = any(
             re.search(pattern, line, re.IGNORECASE)
-            for line in executable_lines
+            for line in meaningful_statements
             for pattern in payment_result_patterns
         )
 
         add_check(
             "Payment processing operation",
             has_payment_operation,
-            (
-                "A payment-processing operation was identified."
-                if has_payment_operation
-                else "No payment gateway or processing operation was identified."
-            ),
+            "A payment-processing operation was identified."
+            if has_payment_operation
+            else "No payment gateway or processing operation was identified.",
             "Add a payment gateway or payment-processing operation."
         )
 
         add_check(
             "Payment result handling",
             handles_payment_result,
-            (
-                "The payment operation result is captured or returned."
-                if handles_payment_result
-                else "The payment operation result was not identified as handled."
-            ),
+            "The payment operation result is captured or returned."
+            if handles_payment_result
+            else "The payment operation result was not identified as handled.",
             "Capture and handle the result of the payment operation."
         )
 
     # --------------------------------------------------------
-    # 8. FINAL CLASSIFICATION
+    # 10. FINAL CLASSIFICATION
     # --------------------------------------------------------
 
     if missing_checks:
@@ -1106,7 +1461,7 @@ def verify_evidence(
 
 
 # ============================================================
-# 10. RETRIEVE EVIDENCE FOR MULTIPLE REQUIREMENTS
+# 12. RETRIEVE EVIDENCE FOR MULTIPLE REQUIREMENTS
 # ============================================================
 
 def retrieve_for_requirements(
@@ -1128,7 +1483,7 @@ def retrieve_for_requirements(
             project_id=project_id
         )
 
-        # Verify each evidence chunk individually
+        # Verify each evidence chunk individually.
         for evidence_item in evidence:
 
             verification = verify_evidence(
@@ -1138,7 +1493,7 @@ def retrieve_for_requirements(
 
             evidence_item["verification"] = verification
 
-        # Combine all retrieved code chunks
+        # Combine retrieved chunks for cross-file assessment.
         combined_code = "\n\n".join(
             item.get("code", "")
             for item in evidence
@@ -1149,7 +1504,6 @@ def retrieve_for_requirements(
             "code": combined_code
         }
 
-        # Verify all retrieved chunks together
         combined_verification = verify_evidence(
             combined_evidence,
             requirement=description

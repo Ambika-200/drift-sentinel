@@ -10,7 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from rag_engine import (
     ingest_project_files,
-    retrieve_for_requirements
+    retrieve_for_requirements,
+    retrieve_evidence,
+     collection
 )
 
 app = FastAPI(title="Drift Sentinel")
@@ -1460,4 +1462,496 @@ async def project_analytics_api(
         "ingestion_summary": ingestion_result,
         "analytics": analytics,
         "combined_assessment": combined_assessment
+    }
+
+# ============================================================
+# RAG RETRIEVAL EVALUATION
+# ============================================================
+
+EVALUATION_DATASET = [
+
+    # POSITIVE QUERIES: RELEVANT CODE EXISTS
+
+    {
+        "requirement_id": "REQ-01",
+        "query": "Users must be able to register a new account.",
+        "relevant_files": {"auth/registration.py"}
+    },
+    {
+        "requirement_id": "REQ-01-ALT",
+        "query": "The application should allow students to create accounts.",
+        "relevant_files": {"auth/registration.py"}
+    },
+    {
+        "requirement_id": "REQ-02",
+        "query": "Users must be able to log in securely.",
+        "relevant_files": {"auth/login.py"}
+    },
+    {
+        "requirement_id": "REQ-02-ALT",
+        "query": "The application should authenticate users with their credentials.",
+        "relevant_files": {"auth/login.py"}
+    },
+    {
+        "requirement_id": "REQ-03",
+        "query": "Users must be able to reset forgotten passwords.",
+        "relevant_files": {"auth/password_reset.py"}
+    },
+    {
+        "requirement_id": "REQ-03-ALT",
+        "query": "The system should generate secure password recovery tokens.",
+        "relevant_files": {"auth/password_reset.py"}
+    },
+    {
+        "requirement_id": "REQ-04",
+        "query": "Administrators must be able to create, update and delete events.",
+        "relevant_files": {"events/event_management.py"}
+    },
+    {
+        "requirement_id": "REQ-05",
+        "query": "Students must be able to register for college events.",
+        "relevant_files": {"events/event_registration.py"}
+    },
+    {
+        "requirement_id": "REQ-06",
+        "query": "The system must prepare and record email confirmation after event registration.",
+        "relevant_files": {"notifications/email_service.py"}
+    },
+    {
+        "requirement_id": "REQ-07",
+        "query": "Administrators must be able to view registered event participants.",
+        "relevant_files": {"admin.py"}
+    },
+
+    # NEGATIVE QUERIES: RELEVANT CODE DOES NOT EXIST
+
+    {
+        "requirement_id": "NEG-PAYMENT",
+        "query": "Users must be able to pay event registration fees using credit cards.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-OTP",
+        "query": "Users must receive a one-time password during login.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-DEACTIVATE",
+        "query": "Administrators must be able to deactivate student accounts.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-CHANGE-PASSWORD",
+        "query": "Logged-in users must be able to change their current password from their profile.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-SMS",
+        "query": "The system must send SMS notifications to students.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-QR",
+        "query": "Students must scan QR codes to mark event attendance.",
+        "relevant_files": set()
+    },
+    {
+        "requirement_id": "NEG-WAITLIST",
+        "query": "The system must maintain a waiting list for fully booked events.",
+        "relevant_files": set()
+    }
+]
+
+
+# ------------------------------------------------------------
+# NORMALIZE FILE PATHS
+# ------------------------------------------------------------
+
+def normalize_evaluation_path(file_path):
+
+    return str(file_path).replace("\\", "/").strip().lower()
+
+
+# ------------------------------------------------------------
+# PRECISION@K
+# ------------------------------------------------------------
+
+def precision_at_k(retrieved_ids, relevant_ids, k):
+
+    if k <= 0:
+        raise ValueError("k must be greater than zero.")
+
+    if not retrieved_ids:
+        return 0.0
+
+    retrieved_top_k = retrieved_ids[:k]
+
+    relevant_retrieved = sum(
+        1 for item in retrieved_top_k
+        if item in relevant_ids
+    )
+
+    return relevant_retrieved / k
+
+
+# ------------------------------------------------------------
+# RECALL@K
+# ------------------------------------------------------------
+
+def recall_at_k(retrieved_ids, relevant_ids, k):
+
+    if k <= 0:
+        raise ValueError("k must be greater than zero.")
+
+    if not relevant_ids:
+        return 0.0
+
+    retrieved_top_k = retrieved_ids[:k]
+
+    relevant_retrieved = sum(
+        1 for item in retrieved_top_k
+        if item in relevant_ids
+    )
+
+    return relevant_retrieved / len(relevant_ids)
+
+
+# ------------------------------------------------------------
+# RECIPROCAL RANK
+# ------------------------------------------------------------
+
+def reciprocal_rank(retrieved_ids, relevant_ids):
+
+    for rank, item in enumerate(retrieved_ids, start=1):
+
+        if item in relevant_ids:
+            return 1 / rank
+
+    return 0.0
+
+
+# ------------------------------------------------------------
+# MEAN RECIPROCAL RANK
+# ------------------------------------------------------------
+
+def mean_reciprocal_rank(results):
+
+    if not results:
+        return 0.0
+
+    total = sum(
+        reciprocal_rank(
+            result["retrieved_ids"],
+            result["relevant_evidence_ids"]
+        )
+        for result in results
+    )
+
+    return total / len(results)
+
+
+# ------------------------------------------------------------
+# LOAD GROUND-TRUTH EVIDENCE IDS
+# ------------------------------------------------------------
+
+def get_project_evidence(project_id):
+
+    records = collection.get(
+        where={"project_id": project_id},
+        include=["metadatas"]
+    )
+
+    if not records["ids"]:
+
+        raise ValueError(
+            f"No indexed evidence found for project: {project_id}"
+        )
+
+    file_evidence = {}
+
+    for evidence_id, metadata in zip(
+        records["ids"],
+        records["metadatas"]
+    ):
+
+        if not metadata:
+            continue
+
+        file_path = metadata.get("file")
+
+        if not file_path:
+            continue
+
+        normalized_path = normalize_evaluation_path(file_path)
+
+        file_evidence.setdefault(
+            normalized_path,
+            set()
+        ).add(evidence_id)
+
+    return file_evidence
+
+
+# ------------------------------------------------------------
+# RESOLVE RELEVANT EVIDENCE
+# ------------------------------------------------------------
+
+def resolve_relevant_evidence_ids(test_case, file_evidence):
+
+    relevant_ids = set()
+
+    for file_path in test_case["relevant_files"]:
+
+        normalized_path = normalize_evaluation_path(file_path)
+
+        matching_ids = file_evidence.get(
+            normalized_path,
+            set()
+        )
+
+        if not matching_ids:
+
+            raise ValueError(
+                f"No indexed chunks found for relevant file: {file_path}"
+            )
+
+        relevant_ids.update(matching_ids)
+
+    return relevant_ids
+
+
+# ------------------------------------------------------------
+# EVALUATE RETRIEVAL
+# ------------------------------------------------------------
+
+def evaluate_retrieval(
+    project_id,
+    k=3,
+    min_similarity=0.38
+):
+
+    if k <= 0:
+        raise ValueError("k must be greater than zero.")
+
+    if not 0 <= min_similarity <= 1:
+        raise ValueError("min_similarity must be between 0 and 1.")
+
+    file_evidence = get_project_evidence(project_id)
+
+    results = []
+
+    for test_case in EVALUATION_DATASET:
+
+        requirement_id = test_case["requirement_id"]
+
+        query = test_case["query"]
+
+        relevant_ids = resolve_relevant_evidence_ids(
+            test_case,
+            file_evidence
+        )
+
+        retrieved = retrieve_evidence(
+            query=query,
+            top_k=k,
+            min_similarity=min_similarity,
+            project_id=project_id
+        )
+
+        retrieved_ids = [
+            item["evidence_id"]
+            for item in retrieved
+        ]
+
+        precision = precision_at_k(
+            retrieved_ids,
+            relevant_ids,
+            k
+        )
+
+        recall = recall_at_k(
+            retrieved_ids,
+            relevant_ids,
+            k
+        )
+
+        results.append({
+
+            "requirement_id": requirement_id,
+
+            "query": query,
+
+            "project_id": project_id,
+
+            "retrieved_ids": retrieved_ids,
+
+            "relevant_evidence_ids": sorted(relevant_ids),
+
+            "retrieved_details": [
+                {
+                    "file": item["file"],
+                    "similarity_score": item["similarity_score"]
+                }
+                for item in retrieved
+            ],
+
+            "precision": precision,
+
+            "recall": recall,
+
+            "has_relevant_evidence": bool(relevant_ids),
+
+            "correctly_rejected": (
+                not relevant_ids and not retrieved_ids
+            )
+
+        })
+
+    return results
+
+
+# ------------------------------------------------------------
+# GENERATE EVALUATION SUMMARY
+# ------------------------------------------------------------
+
+def generate_evaluation_summary(results):
+
+    positive_results = [
+        result for result in results
+        if result["has_relevant_evidence"]
+    ]
+
+    negative_results = [
+        result for result in results
+        if not result["has_relevant_evidence"]
+    ]
+
+    macro_precision = (
+        sum(result["precision"] for result in positive_results)
+        / len(positive_results)
+        if positive_results else 0.0
+    )
+
+    macro_recall = (
+        sum(result["recall"] for result in positive_results)
+        / len(positive_results)
+        if positive_results else 0.0
+    )
+
+    macro_f1 = (
+        2 * macro_precision * macro_recall
+        / (macro_precision + macro_recall)
+        if macro_precision + macro_recall > 0
+        else 0.0
+    )
+
+    mrr = mean_reciprocal_rank([
+        {
+            "retrieved_ids": result["retrieved_ids"],
+            "relevant_evidence_ids": result["relevant_evidence_ids"]
+        }
+        for result in positive_results
+    ])
+
+    rejection_rate = (
+        sum(
+            result["correctly_rejected"]
+            for result in negative_results
+        )
+        / len(negative_results)
+        if negative_results else 0.0
+    )
+
+    return {
+
+        "total_queries": len(results),
+
+        "positive_queries": len(positive_results),
+
+        "negative_queries": len(negative_results),
+
+        "macro_precision": round(macro_precision, 4),
+
+        "macro_recall": round(macro_recall, 4),
+
+        "macro_f1": round(macro_f1, 4),
+
+        "mrr": round(mrr, 4),
+
+        "negative_rejection_rate": round(rejection_rate, 4)
+
+    }
+
+
+# ------------------------------------------------------------
+# RETRIEVAL EVALUATION API
+# ------------------------------------------------------------
+
+@app.post("/evaluate-retrieval")
+async def evaluate_retrieval_api(
+    project_id: str = Form(...),
+    k: int = Form(3)
+):
+
+    if not project_id.strip():
+
+        raise HTTPException(
+            status_code=400,
+            detail="Project ID cannot be empty."
+        )
+
+    if k <= 0:
+
+        raise HTTPException(
+            status_code=400,
+            detail="k must be greater than zero."
+        )
+
+    thresholds = [0.25, 0.30, 0.38, 0.45, 0.50]
+
+    threshold_results = []
+
+    try:
+
+        for threshold in thresholds:
+
+            results = evaluate_retrieval(
+                project_id=project_id,
+                k=k,
+                min_similarity=threshold
+            )
+
+            summary = generate_evaluation_summary(results)
+
+            threshold_results.append({
+
+                "similarity_threshold": threshold,
+
+                "summary": summary,
+
+                "individual_results": results
+
+            })
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    return {
+
+        "project_id": project_id,
+
+        "evaluation_method": "Semantic retrieval evaluation",
+
+        "k": k,
+
+        "thresholds_tested": thresholds,
+
+        "total_dataset_queries": len(EVALUATION_DATASET),
+
+        "results": threshold_results
+
     }

@@ -25,3 +25,6 @@ chroma_db/
 
 # Local backups
 main_backup.py
+
+# Local backup files
+backups/

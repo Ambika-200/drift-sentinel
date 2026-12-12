@@ -1468,59 +1468,99 @@ async def project_analytics_api(
 # RAG RETRIEVAL EVALUATION
 # ============================================================
 
+
+# ============================================================
+# RAG RETRIEVAL EVALUATION
+# ============================================================
+
 EVALUATION_DATASET = [
 
-    # POSITIVE QUERIES: RELEVANT CODE EXISTS
+    # POSITIVE QUERIES: EXACT RELEVANT CHUNKS
 
     {
         "requirement_id": "REQ-01",
         "query": "Users must be able to register a new account.",
-        "relevant_files": {"auth/registration.py"}
+        "relevant_chunk_ids": {
+            "auth/registration.py-chunk-1",
+            "auth/registration.py-chunk-2"
+        }
     },
     {
         "requirement_id": "REQ-01-ALT",
         "query": "The application should allow students to create accounts.",
-        "relevant_files": {"auth/registration.py"}
+        "relevant_chunk_ids": {
+            "auth/registration.py-chunk-1",
+            "auth/registration.py-chunk-2"
+        }
     },
     {
         "requirement_id": "REQ-02",
         "query": "Users must be able to log in securely.",
-        "relevant_files": {"auth/login.py"}
+        "relevant_chunk_ids": {
+            "auth/login.py-chunk-1",
+            "auth/login.py-chunk-2"
+        }
     },
     {
         "requirement_id": "REQ-02-ALT",
         "query": "The application should authenticate users with their credentials.",
-        "relevant_files": {"auth/login.py"}
+        "relevant_chunk_ids": {
+            "auth/login.py-chunk-1"
+        }
     },
     {
         "requirement_id": "REQ-03",
         "query": "Users must be able to reset forgotten passwords.",
-        "relevant_files": {"auth/password_reset.py"}
+        "relevant_chunk_ids": {
+            "auth/password_reset.py-chunk-1",
+            "auth/password_reset.py-chunk-2",
+            "auth/password_reset.py-chunk-3",
+            "auth/password_reset.py-chunk-4"
+        }
     },
     {
         "requirement_id": "REQ-03-ALT",
         "query": "The system should generate secure password recovery tokens.",
-        "relevant_files": {"auth/password_reset.py"}
+        "relevant_chunk_ids": {
+            "auth/password_reset.py-chunk-1",
+            "auth/password_reset.py-chunk-2",
+            "auth/password_reset.py-chunk-3",
+            "auth/password_reset.py-chunk-4"
+        }
     },
     {
         "requirement_id": "REQ-04",
         "query": "Administrators must be able to create, update and delete events.",
-        "relevant_files": {"events/event_management.py"}
+        "relevant_chunk_ids": {
+            "events/event_management.py-chunk-1",
+            "events/event_management.py-chunk-2",
+            "events/event_management.py-chunk-3",
+            "events/event_management.py-chunk-4"
+        }
     },
     {
         "requirement_id": "REQ-05",
         "query": "Students must be able to register for college events.",
-        "relevant_files": {"events/event_registration.py"}
+        "relevant_chunk_ids": {
+            "events/event_registration.py-chunk-1",
+            "events/event_registration.py-chunk-2"
+        }
     },
     {
         "requirement_id": "REQ-06",
         "query": "The system must prepare and record email confirmation after event registration.",
-        "relevant_files": {"notifications/email_service.py"}
+        "relevant_chunk_ids": {
+            "notifications/email_service.py-chunk-1",
+            "notifications/email_service.py-chunk-2"
+        }
     },
     {
         "requirement_id": "REQ-07",
         "query": "Administrators must be able to view registered event participants.",
-        "relevant_files": {"admin.py"}
+        "relevant_chunk_ids": {
+            "admin.py-chunk-1",
+            "admin.py-chunk-2"
+        }
     },
 
     # NEGATIVE QUERIES: RELEVANT CODE DOES NOT EXIST
@@ -1528,48 +1568,39 @@ EVALUATION_DATASET = [
     {
         "requirement_id": "NEG-PAYMENT",
         "query": "Users must be able to pay event registration fees using credit cards.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-OTP",
         "query": "Users must receive a one-time password during login.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-DEACTIVATE",
         "query": "Administrators must be able to deactivate student accounts.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-CHANGE-PASSWORD",
         "query": "Logged-in users must be able to change their current password from their profile.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-SMS",
         "query": "The system must send SMS notifications to students.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-QR",
         "query": "Students must scan QR codes to mark event attendance.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     },
     {
         "requirement_id": "NEG-WAITLIST",
         "query": "The system must maintain a waiting list for fully booked events.",
-        "relevant_files": set()
+        "relevant_chunk_ids": set()
     }
 ]
-
-
-# ------------------------------------------------------------
-# NORMALIZE FILE PATHS
-# ------------------------------------------------------------
-
-def normalize_evaluation_path(file_path):
-
-    return str(file_path).replace("\\", "/").strip().lower()
 
 
 # ------------------------------------------------------------
@@ -1651,10 +1682,10 @@ def mean_reciprocal_rank(results):
 
 
 # ------------------------------------------------------------
-# LOAD GROUND-TRUTH EVIDENCE IDS
+# LOAD PROJECT EVIDENCE IDS
 # ------------------------------------------------------------
 
-def get_project_evidence(project_id):
+def get_project_evidence_ids(project_id):
 
     records = collection.get(
         where={"project_id": project_id},
@@ -1667,55 +1698,35 @@ def get_project_evidence(project_id):
             f"No indexed evidence found for project: {project_id}"
         )
 
-    file_evidence = {}
-
-    for evidence_id, metadata in zip(
-        records["ids"],
-        records["metadatas"]
-    ):
-
-        if not metadata:
-            continue
-
-        file_path = metadata.get("file")
-
-        if not file_path:
-            continue
-
-        normalized_path = normalize_evaluation_path(file_path)
-
-        file_evidence.setdefault(
-            normalized_path,
-            set()
-        ).add(evidence_id)
-
-    return file_evidence
+    return set(records["ids"])
 
 
 # ------------------------------------------------------------
-# RESOLVE RELEVANT EVIDENCE
+# RESOLVE EXACT RELEVANT CHUNK IDS
 # ------------------------------------------------------------
 
-def resolve_relevant_evidence_ids(test_case, file_evidence):
+def resolve_relevant_evidence_ids(
+    test_case,
+    project_evidence_ids,
+    project_id
+):
 
     relevant_ids = set()
 
-    for file_path in test_case["relevant_files"]:
+    for chunk_id in test_case["relevant_chunk_ids"]:
 
-        normalized_path = normalize_evaluation_path(file_path)
+        # Construct the complete ChromaDB evidence ID
+        evidence_id = f"{project_id}:{chunk_id}"
 
-        matching_ids = file_evidence.get(
-            normalized_path,
-            set()
-        )
-
-        if not matching_ids:
+        # Ensure the labelled chunk really exists
+        if evidence_id not in project_evidence_ids:
 
             raise ValueError(
-                f"No indexed chunks found for relevant file: {file_path}"
+                "Ground-truth chunk not found in project: "
+                f"{evidence_id}"
             )
 
-        relevant_ids.update(matching_ids)
+        relevant_ids.add(evidence_id)
 
     return relevant_ids
 
@@ -1727,7 +1738,7 @@ def resolve_relevant_evidence_ids(test_case, file_evidence):
 def evaluate_retrieval(
     project_id,
     k=3,
-    min_similarity=0.38
+    min_similarity=0.30
 ):
 
     if k <= 0:
@@ -1736,7 +1747,7 @@ def evaluate_retrieval(
     if not 0 <= min_similarity <= 1:
         raise ValueError("min_similarity must be between 0 and 1.")
 
-    file_evidence = get_project_evidence(project_id)
+    project_evidence_ids = get_project_evidence_ids(project_id)
 
     results = []
 
@@ -1748,7 +1759,8 @@ def evaluate_retrieval(
 
         relevant_ids = resolve_relevant_evidence_ids(
             test_case,
-            file_evidence
+            project_evidence_ids,
+            project_id
         )
 
         retrieved = retrieve_evidence(
@@ -1944,7 +1956,7 @@ async def evaluate_retrieval_api(
 
         "project_id": project_id,
 
-        "evaluation_method": "Semantic retrieval evaluation",
+        "evaluation_method": "Chunk-level semantic retrieval evaluation",
 
         "k": k,
 
@@ -1955,3 +1967,8 @@ async def evaluate_retrieval_api(
         "results": threshold_results
 
     }
+
+
+
+# ------------------------------------------------------------
+

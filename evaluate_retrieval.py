@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 
 from rag_engine import retrieve_evidence
 from retrieval_metrics import (
@@ -5,7 +7,7 @@ from retrieval_metrics import (
     recall_at_k,
     mean_reciprocal_rank
 )
-from evaluation_dataset import EVALUATION_DATASET
+from evaluation_dataset import EVALUATION_DATASET, PROJECT_ID
 
 
 def evaluate_retrieval(k=3, min_similarity=0.38):
@@ -19,7 +21,8 @@ def evaluate_retrieval(k=3, min_similarity=0.38):
         retrieved = retrieve_evidence(
             query,
             top_k=k,
-            min_similarity=min_similarity
+            min_similarity=min_similarity,
+            project_id=PROJECT_ID
         )
 
         retrieved_ids = [
@@ -121,6 +124,7 @@ def generate_evaluation_summary(results):
 if __name__ == "__main__":
 
     thresholds = [0.25, 0.30, 0.38, 0.45, 0.50]
+    baseline_report = []
 
     for threshold in thresholds:
 
@@ -155,8 +159,38 @@ if __name__ == "__main__":
         print(f"Macro Recall@3: {summary['macro_recall']}")
         print(f"Macro F1@3: {summary['macro_f1']}")
         print(f"Mean Reciprocal Rank: {summary['mrr']}")
-
         print(
             "Negative rejection rate:",
             f"{summary['negative_rejection_rate']:.2%}"
         )
+
+        serializable_results = []
+        for result in results:
+            item = dict(result)
+            item["relevant_evidence_ids"] = sorted(
+                item["relevant_evidence_ids"]
+            )
+            serializable_results.append(item)
+
+        baseline_report.append({
+            "threshold": threshold,
+            "summary": summary,
+            "individual_results": serializable_results
+        })
+
+    report = {
+        "evaluation_method": "Semantic retrieval baseline",
+        "project_id": PROJECT_ID,
+        "top_k": 3,
+        "total_dataset_queries": len(EVALUATION_DATASET),
+        "thresholds_tested": thresholds,
+        "results": baseline_report
+    }
+
+    output_path = Path("semantic_baseline_results.json")
+    output_path.write_text(
+        json.dumps(report, indent=2),
+        encoding="utf-8"
+    )
+
+    print(f"\nBaseline report saved to: {output_path}")

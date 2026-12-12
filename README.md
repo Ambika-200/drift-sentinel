@@ -35,7 +35,10 @@ Drift Sentinel aims to help identify:
 12. **Recovery Planning** – Suggests actions to address identified risks.
 13. **Project Analytics** – Summarizes requirement coverage, evidence, risks, and project findings.
 14. **Interactive Dashboard** – Provides a React-based interface for uploading projects and viewing analysis results.
-15. **Retrieval Evaluation** – Evaluates semantic retrieval performance using Precision, Recall, F1-score, MRR, and negative-query rejection.
+15. **Retrieval Evaluation** - Compares semantic, BM25, and hybrid retrieval using Precision, Recall, F1-score, MRR, and negative-query rejection.
+
+16. **BM25 Lexical Retrieval** - Supports experimental keyword-based evidence retrieval.
+17. **Hybrid Retrieval Evaluation** - Compares semantic and lexical rankings using Reciprocal Rank Fusion.
 
 ## Technology Stack
 
@@ -47,6 +50,8 @@ Drift Sentinel aims to help identify:
 | Embedding Model | sentence-transformers/all-MiniLM-L6-v2 |
 | Vector Database | ChromaDB |
 | Semantic Similarity | Sentence Transformers |
+| Lexical Retrieval | rank-bm25 (BM25Okapi) |
+| Rank Fusion | Reciprocal Rank Fusion (RRF) |
 | Data Processing | Python |
 | Automated Testing | Pytest |
 | Version Control | Git and GitHub |
@@ -115,56 +120,96 @@ The RAG pipeline follows these steps:
 
 ## RAG Retrieval Evaluation
 
-Drift Sentinel includes a semantic retrieval evaluation pipeline to measure how effectively the RAG system retrieves relevant source-code evidence for software requirements.
+Drift Sentinel includes a reproducible benchmark comparing three retrieval approaches:
+
+- **Semantic retrieval:** Uses sentence-transformer embeddings and ChromaDB similarity search.
+- **BM25 retrieval:** Uses lexical matching with BM25Okapi.
+- **Hybrid retrieval:** Combines semantic and BM25 rankings using Reciprocal Rank Fusion (RRF).
+
+All methods use the same evaluation dataset and project-scoped evidence collection.
 
 ### Evaluation Setup
 
-- Embedding model: `sentence-transformers/all-MiniLM-L6-v2`
-- Vector database: ChromaDB
-- Evaluation queries: 17
-- Positive queries: 10
-- Negative queries: 7
-- Retrieval configuration: Top-K = 3
-- Similarity thresholds tested: 0.25, 0.30, 0.38, 0.45, 0.50
+| Configuration | Value |
+|---|---|
+| Embedding model | sentence-transformers/all-MiniLM-L6-v2 |
+| Vector database | ChromaDB |
+| Evaluation queries | 20 |
+| Positive queries | 12 |
+| Negative queries | 8 |
+| Expected relevant evidence chunks | 18 |
+| Retrieval depth | Top-K = 3 |
+| Semantic and hybrid thresholds | 0.25, 0.30, 0.38, 0.45, 0.50 |
+
+The experiment runner evaluates 11 configurations: five semantic, one BM25, and five hybrid configurations.
 
 ### Evaluation Metrics
 
-The following results were obtained at a similarity threshold of 0.30.
+- Precision@3 and Recall@3 measure retrieval relevance and coverage.
+- Macro F1@3 balances precision and recall.
+- Mean Reciprocal Rank (MRR) measures the ranking position of the first relevant result.
+- Negative rejection rate measures how often queries without relevant evidence return no results.
+
+### Retrieval Method Comparison
+
+Results after the intent-classification corrections:
+
+| Method | Configuration | Macro F1@3 | MRR | Negative Rejection |
+|---|---|---:|---:|---:|
+| Semantic | Threshold 0.30 | 0.5122 | 0.7361 | 62.50% |
+| BM25 | No similarity threshold | 0.2456 | 0.3333 | 0.00% |
+| Hybrid | Threshold 0.30 | 0.4010 | 0.5694 | 62.50% |
+
+At semantic threshold 0.30, the additional metrics are:
 
 | Metric | Result |
 |---|---:|
-| Macro Precision | 0.6667 |
-| Macro Recall | 0.7417 |
-| Macro F1-score | 0.7022 |
-| Mean Reciprocal Rank (MRR) | 1.0000 |
-| Negative Rejection Rate | 100% |
+| Macro Precision@3 | 0.3889 |
+| Macro Recall@3 | 0.7500 |
+| Macro F1@3 | 0.5122 |
+| MRR | 0.7361 |
+| Negative Rejection Rate | 62.50% |
 
-### Similarity Threshold Comparison
+### Semantic Similarity Threshold Comparison
 
-| Threshold | F1-score | Negative Rejection Rate |
-|---|---:|---:|
-| 0.25 | 0.7022 | 57.14% |
-| 0.30 | 0.7022 | 100% |
-| 0.38 | 0.5534 | 100% |
-| 0.45 | 0.1818 | 100% |
-| 0.50 | 0.1200 | 100% |
+| Threshold | Macro F1@3 | MRR | Negative Rejection |
+|---|---:|---:|---:|
+| 0.25 | 0.5122 | 0.7361 | 50.00% |
+| 0.30 | 0.5122 | 0.7361 | 62.50% |
+| 0.38 | 0.4685 | 0.7083 | 100.00% |
+| 0.45 | 0.4010 | 0.7083 | 100.00% |
+| 0.50 | 0.1786 | 0.3333 | 100.00% |
 
 ### Selected Retrieval Configuration
 
-Based on the evaluation dataset, the selected retrieval configuration is:
+The current production default remains:
 
 - `top_k = 3`
 - `min_similarity = 0.30`
 
-This configuration maintains the same positive-query retrieval metrics as the 0.25 threshold while rejecting all seven negative queries in the evaluation dataset.
+On this dataset, threshold 0.30 provides a stronger balance of F1 and MRR than the stricter thresholds. Threshold 0.38 rejects all negative queries, but reduces positive-query retrieval performance.
+
+Semantic retrieval remains the production default because it achieved the strongest overall F1 and MRR among the tested approaches.
+
+Hybrid retrieval can retrieve useful evidence in individual cases, but did not outperform semantic retrieval overall. The current hybrid implementation also applies a semantic relevance gate, so BM25-only candidates are excluded.
 
 ### Evaluation Limitations
 
-Ground-truth relevance is currently assigned at the source-file level. All indexed chunks belonging to a labelled relevant file are treated as relevant.
+- The benchmark contains only 20 queries and is based on one indexed sample project.
+- Ground-truth relevance is labelled at the evidence-chunk level, with 18 expected relevant chunk IDs.
+- The negative-query rejection rate is based on only eight negative queries.
+- Results should not be interpreted as universal retrieval accuracy.
+- Retrieved evidence indicates potential implementation evidence, not proof of functional correctness.
+- The BM25 and hybrid results are experimental comparisons, not a claim that either method is superior to semantic retrieval.
 
-This means the evaluation does not yet establish whether every retrieved chunk is individually relevant to a specific query.
+### Experiment Artifacts
 
-The results represent an initial retrieval benchmark on a limited evaluation dataset and should not be interpreted as universal retrieval accuracy.
+The repository includes:
+
+- `evaluate_retrieval.py` - semantic baseline evaluator.
+- `evaluate_retrieval_experiments.py` - comparative experiment runner.
+- `semantic_baseline_results.json` - original semantic baseline report.
+- `retrieval_experiment_results.json` - latest comparative experiment results.
 
 ## Installation and Setup
 
@@ -198,7 +243,7 @@ python -m venv venv
 ### 4. Install Backend Dependencies
 
 ```bash
-pip install fastapi uvicorn python-multipart chromadb sentence-transformers pytest
+pip install -r requirements.txt
 ```
 
 ### 5. Start the Backend
@@ -251,7 +296,9 @@ python -m pytest -q
 
 ### Latest Confirmed Test Result
 
-**91 passed, 2 warnings**
+**107 passed, 2 warnings**
+
+The two warnings are third-party ChromaDB/OpenTelemetry deprecation warnings.
 
 The automated test suite checks backend functionality, requirement analysis, retrieval behavior, evidence verification, and other implemented features.
 
@@ -271,7 +318,7 @@ The automated test suite checks backend functionality, requirement analysis, ret
 | Project Analytics | Implemented |
 | React Dashboard | Implemented |
 | Retrieval Evaluation | Implemented |
-| Automated Testing | 91 tests passed |
+| Automated Testing | 107 tests passed |
 | Cloud Deployment | Pending |
 
 ## Future Enhancements

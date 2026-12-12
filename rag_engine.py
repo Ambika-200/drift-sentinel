@@ -1,6 +1,7 @@
 
 from sentence_transformers import SentenceTransformer, util
 import chromadb
+from rank_bm25 import BM25Okapi
 import re
 
 
@@ -305,16 +306,6 @@ def detect_requirement_intent(query: str) -> str:
     if any(term in text for term in registration_patterns):
         return "account_registration"
 
-    event_registration_patterns = [
-        "event registration",
-        "register for an event",
-        "register for events",
-        "register in an event"
-    ]
-
-    if any(term in text for term in event_registration_patterns):
-        return "event_registration"
-
     if any(term in text for term in [
         "email confirmation",
         "confirmation email",
@@ -342,11 +333,34 @@ def detect_requirement_intent(query: str) -> str:
     if any(term in text for term in [
         "payment",
         "payments",
+        "pay",
+        "paying",
         "checkout",
         "transaction",
-        "billing"
+        "billing",
+        "credit card",
+        "registration fee"
     ]):
         return "payment"
+
+    if any(term in text for term in [
+        "sms",
+        "text message",
+        "text notification",
+        "push notification",
+        "send notifications"
+    ]):
+        return "notification"
+
+    event_registration_patterns = [
+        "event registration",
+        "register for an event",
+        "register for events",
+        "register in an event"
+    ]
+
+    if any(term in text for term in event_registration_patterns):
+        return "event_registration"
 
     return "general"
 
@@ -522,6 +536,81 @@ def adjust_score_for_intent(
 
 
 # ============================================================
+
+# ============================================================
+# HYBRID RETRIEVAL HELPERS
+# ============================================================
+
+def tokenize_code(text: str) -> list[str]:
+    """Tokenize source code while preserving technical identifiers."""
+
+    if not isinstance(text, str):
+        return []
+
+    raw_tokens = re.findall(
+        r"[A-Za-z_][A-Za-z0-9_]*|\d+",
+        text
+    )
+
+    processed_tokens = []
+
+    for raw_token in raw_tokens:
+
+        processed_tokens.append(raw_token.lower())
+
+        if "_" in raw_token:
+
+            processed_tokens.extend(
+                part.lower()
+                for part in raw_token.split("_")
+                if part
+            )
+
+        else:
+
+            camel_parts = re.findall(
+                r"[A-Z]?[a-z]+|[A-Z]+(?=[A-Z]|$)|\d+",
+                raw_token
+            )
+
+            processed_tokens.extend(
+                part.lower()
+                for part in camel_parts
+                if part.lower() != raw_token.lower()
+            )
+
+    return list(dict.fromkeys(processed_tokens))
+
+
+def reciprocal_rank_fusion(
+    ranked_lists: list[list[str]],
+    k: int = 60
+) -> dict[str, float]:
+
+    if k <= 0:
+        raise ValueError("RRF constant must be positive.")
+
+    fused_scores = {}
+
+    for ranked_list in ranked_lists:
+
+        seen = set()
+
+        for rank, evidence_id in enumerate(ranked_list, start=1):
+
+            if evidence_id in seen:
+                continue
+
+            seen.add(evidence_id)
+
+            fused_scores[evidence_id] = (
+                fused_scores.get(evidence_id, 0.0)
+                + 1.0 / (k + rank)
+            )
+
+    return fused_scores
+
+
 # 10. SEMANTIC EVIDENCE RETRIEVAL
 # ============================================================
 
@@ -670,6 +759,249 @@ def retrieve_evidence(
 
 
 # ============================================================
+
+
+# ============================================================
+# BM25 KEYWORD EVIDENCE RETRIEVAL
+# ============================================================
+
+def retrieve_bm25_evidence(
+    query: str,
+    top_k: int = 3,
+    project_id: str = "default"
+) -> list[dict]:
+
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("Query cannot be empty.")
+
+    if top_k <= 0:
+        raise ValueError("top_k must be positive.")
+
+    records = collection.get(
+        where={"project_id": project_id},
+        include=["documents", "metadatas"]
+    )
+
+    if not records["ids"]:
+        return []
+
+    corpus = []
+    evidence_map = {}
+
+    for index, evidence_id in enumerate(records["ids"]):
+
+        document = records["documents"][index] or ""
+        tokens = tokenize_code(document)
+
+        if not tokens:
+            continue
+
+        corpus.append(tokens)
+
+        metadata = records["metadatas"][index] or {}
+
+        evidence_map[evidence_id] = {
+            "evidence_id": evidence_id,
+            "file": metadata.get("file"),
+            "language": metadata.get("language"),
+            "requirement_id": metadata.get("requirement_id"),
+            "start_line": metadata.get("start_line"),
+            "end_line": metadata.get("end_line"),
+            "code": document
+        }
+
+    if not corpus:
+        return []
+
+    corpus_ids = list(evidence_map.keys())
+
+    bm25 = BM25Okapi(corpus)
+
+    search_queries = build_retrieval_queries(query)
+
+    ranked_lists = []
+    bm25_scores = {}
+
+    for search_query in search_queries:
+
+        query_tokens = tokenize_code(search_query)
+
+        if not query_tokens:
+            continue
+
+        scores = bm25.get_scores(query_tokens)
+
+        ranked_indices = sorted(
+            range(len(scores)),
+            key=lambda index: scores[index],
+            reverse=True
+        )
+
+        ranked_ids = []
+
+        for index in ranked_indices:
+
+            score = float(scores[index])
+
+            if score <= 0:
+                continue
+
+            evidence_id = corpus_ids[index]
+
+            ranked_ids.append(evidence_id)
+
+            bm25_scores[evidence_id] = max(
+                bm25_scores.get(evidence_id, 0.0),
+                score
+            )
+
+        ranked_lists.append(ranked_ids)
+
+    if not ranked_lists:
+        return []
+
+    fused_scores = reciprocal_rank_fusion(ranked_lists)
+
+    ranked_ids = sorted(
+        fused_scores,
+        key=lambda evidence_id: fused_scores[evidence_id],
+        reverse=True
+    )
+
+    results = []
+
+    for evidence_id in ranked_ids[:top_k]:
+
+        evidence = evidence_map[evidence_id].copy()
+
+        evidence["bm25_score"] = round(
+            bm25_scores[evidence_id], 4
+        )
+
+        evidence["rrf_score"] = round(
+            fused_scores[evidence_id], 6
+        )
+
+        results.append(evidence)
+
+    return results
+
+# ============================================================
+# HYBRID SEMANTIC + BM25 EVIDENCE RETRIEVAL
+# ============================================================
+
+def retrieve_hybrid_evidence(
+    query: str,
+    top_k: int = 3,
+    min_similarity: float = 0.30,
+    project_id: str = "default"
+) -> list[dict]:
+
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("Query cannot be empty.")
+
+    if top_k <= 0:
+        raise ValueError("top_k must be positive.")
+
+    if not 0 <= min_similarity <= 1:
+        raise ValueError("min_similarity must be between 0 and 1.")
+
+    project_records = collection.get(
+        where={"project_id": project_id}
+    )
+
+    total_records = len(project_records["ids"])
+
+    if total_records == 0:
+        return []
+
+    semantic_results = retrieve_evidence(
+        query=query,
+        top_k=total_records,
+        min_similarity=0.0,
+        project_id=project_id
+    )
+
+    bm25_results = retrieve_bm25_evidence(
+        query=query,
+        top_k=total_records,
+        project_id=project_id
+    )
+
+    semantic_map = {
+        item["evidence_id"]: item
+        for item in semantic_results
+    }
+
+    bm25_map = {
+        item["evidence_id"]: item
+        for item in bm25_results
+    }
+
+    semantic_ranked_ids = [
+        item["evidence_id"]
+        for item in semantic_results
+    ]
+
+    bm25_ranked_ids = [
+        item["evidence_id"]
+        for item in bm25_results
+    ]
+
+    fused_scores = reciprocal_rank_fusion([
+        semantic_ranked_ids,
+        bm25_ranked_ids
+    ])
+
+    ranked_ids = sorted(
+        fused_scores,
+        key=lambda evidence_id: fused_scores[evidence_id],
+        reverse=True
+    )
+
+    results = []
+
+    for evidence_id in ranked_ids:
+
+        semantic_evidence = semantic_map.get(evidence_id)
+
+        if semantic_evidence is None:
+            continue
+
+        semantic_score = semantic_evidence["similarity_score"]
+
+        # Semantic relevance gate protects against unsupported matches.
+        if semantic_score < min_similarity:
+            continue
+
+        evidence = semantic_evidence.copy()
+
+        bm25_evidence = bm25_map.get(evidence_id, {})
+
+        evidence["semantic_similarity_score"] = semantic_score
+
+        evidence["bm25_score"] = bm25_evidence.get(
+            "bm25_score", 0.0
+        )
+
+        evidence["bm25_rrf_score"] = bm25_evidence.get(
+            "rrf_score", 0.0
+        )
+
+        evidence["hybrid_rrf_score"] = round(
+            fused_scores[evidence_id], 6
+        )
+
+        evidence["retrieval_method"] = "hybrid"
+
+        results.append(evidence)
+
+        if len(results) >= top_k:
+            break
+
+    return results
+
+
 # 11. EVIDENCE VERIFICATION
 # ============================================================
 

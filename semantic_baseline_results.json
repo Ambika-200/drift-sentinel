@@ -1,0 +1,2059 @@
+{
+  "evaluation_method": "Semantic retrieval baseline",
+  "project_id": "b1ee933047e8de78",
+  "top_k": 3,
+  "total_dataset_queries": 20,
+  "thresholds_tested": [
+    0.25,
+    0.3,
+    0.38,
+    0.45,
+    0.5
+  ],
+  "results": [
+    {
+      "threshold": 0.25,
+      "summary": {
+        "total_queries": 20,
+        "positive_queries": 12,
+        "negative_queries": 8,
+        "macro_precision": 0.3889,
+        "macro_recall": 0.75,
+        "macro_f1": 0.5122,
+        "mrr": 0.7361,
+        "negative_rejection_rate": 0.375
+      },
+      "individual_results": [
+        {
+          "requirement_id": "REQ-LOGIN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/login.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.5039
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4336
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.4167
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2",
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4975
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4474
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.417
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-TOKEN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5981
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5415
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5092
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-PASSWORD",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5259
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.4956
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.484
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-CREATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-2",
+            "b1ee933047e8de78:test_event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4542
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.2861
+            },
+            {
+              "file": "test_event_management.py",
+              "similarity_score": 0.2513
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-EVENTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4058
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.3984
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.309
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-UPDATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-2",
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4171
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3665
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3626
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-DELETE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4",
+            "b1ee933047e8de78:test_event_management.py-chunk-4",
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4645
+            },
+            {
+              "file": "test_event_management.py",
+              "similarity_score": 0.4438
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4358
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2",
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5367
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.4394
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3922
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-REGISTRATIONS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2",
+            "b1ee933047e8de78:test_event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3721
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3186
+            },
+            {
+              "file": "test_event_registration.py",
+              "similarity_score": 0.3185
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-EMAIL-CONFIRMATION",
+          "retrieved_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2",
+            "b1ee933047e8de78:events/event_registration.py-chunk-3",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.5222
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5002
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.4969
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ADMIN-PARTICIPANTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "admin.py",
+              "similarity_score": 0.4974
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3957
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3444
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PAYMENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.2555
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-OTP",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ACCOUNT-DELETE",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/login.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.2956
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.2783
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.2654
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PROFILE-PICTURE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-CHANGE-PASSWORD",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-EVENT-WAITLIST",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:database/db.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3648
+            },
+            {
+              "file": "database/db.py",
+              "similarity_score": 0.3191
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.2818
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ATTENDANCE",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3615
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3392
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.3286
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-SMS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3428
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.3197
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.3113
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "summary": {
+        "total_queries": 20,
+        "positive_queries": 12,
+        "negative_queries": 8,
+        "macro_precision": 0.3889,
+        "macro_recall": 0.75,
+        "macro_f1": 0.5122,
+        "mrr": 0.7361,
+        "negative_rejection_rate": 0.625
+      },
+      "individual_results": [
+        {
+          "requirement_id": "REQ-LOGIN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/login.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.5039
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4336
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.4167
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2",
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4975
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4474
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.417
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-TOKEN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5981
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5415
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5092
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-PASSWORD",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5259
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.4956
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.484
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-CREATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4542
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-EVENTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4058
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.3984
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.309
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-UPDATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-2",
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4171
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3665
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3626
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-DELETE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4",
+            "b1ee933047e8de78:test_event_management.py-chunk-4",
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4645
+            },
+            {
+              "file": "test_event_management.py",
+              "similarity_score": 0.4438
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4358
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2",
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5367
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.4394
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3922
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-REGISTRATIONS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2",
+            "b1ee933047e8de78:test_event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3721
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3186
+            },
+            {
+              "file": "test_event_registration.py",
+              "similarity_score": 0.3185
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-EMAIL-CONFIRMATION",
+          "retrieved_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2",
+            "b1ee933047e8de78:events/event_registration.py-chunk-3",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.5222
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5002
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.4969
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ADMIN-PARTICIPANTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "admin.py",
+              "similarity_score": 0.4974
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3957
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3444
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PAYMENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-OTP",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ACCOUNT-DELETE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-PROFILE-PICTURE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-CHANGE-PASSWORD",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-EVENT-WAITLIST",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:database/db.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3648
+            },
+            {
+              "file": "database/db.py",
+              "similarity_score": 0.3191
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ATTENDANCE",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3615
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3392
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.3286
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-SMS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.3428
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.3197
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.3113
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": false
+        }
+      ]
+    },
+    {
+      "threshold": 0.38,
+      "summary": {
+        "total_queries": 20,
+        "positive_queries": 12,
+        "negative_queries": 8,
+        "macro_precision": 0.3611,
+        "macro_recall": 0.6667,
+        "macro_f1": 0.4685,
+        "mrr": 0.7083,
+        "negative_rejection_rate": 1.0
+      },
+      "individual_results": [
+        {
+          "requirement_id": "REQ-LOGIN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/login.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.5039
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4336
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.4167
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2",
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4975
+            },
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4474
+            },
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.417
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-TOKEN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5981
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5415
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5092
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-PASSWORD",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5259
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.4956
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.484
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-CREATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4542
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-EVENTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4058
+            },
+            {
+              "file": "admin.py",
+              "similarity_score": 0.3984
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-UPDATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4171
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-DELETE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4",
+            "b1ee933047e8de78:test_event_management.py-chunk-4",
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4645
+            },
+            {
+              "file": "test_event_management.py",
+              "similarity_score": 0.4438
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4358
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2",
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5367
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.4394
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3922
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-REGISTRATIONS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-EMAIL-CONFIRMATION",
+          "retrieved_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2",
+            "b1ee933047e8de78:events/event_registration.py-chunk-3",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.5222
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5002
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.4969
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ADMIN-PARTICIPANTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "admin.py",
+              "similarity_score": 0.4974
+            },
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.3957
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PAYMENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-OTP",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ACCOUNT-DELETE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-PROFILE-PICTURE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-CHANGE-PASSWORD",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-EVENT-WAITLIST",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ATTENDANCE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-SMS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        }
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "summary": {
+        "total_queries": 20,
+        "positive_queries": 12,
+        "negative_queries": 8,
+        "macro_precision": 0.3056,
+        "macro_recall": 0.5833,
+        "macro_f1": 0.401,
+        "mrr": 0.7083,
+        "negative_rejection_rate": 1.0
+      },
+      "individual_results": [
+        {
+          "requirement_id": "REQ-LOGIN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.5039
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/registration.py",
+              "similarity_score": 0.4975
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-TOKEN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5981
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5415
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5092
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-PASSWORD",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5259
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.4956
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.484
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-CREATE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4542
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-EVENTS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-2"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-UPDATE-EVENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-DELETE-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_management.py",
+              "similarity_score": 0.4645
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5367
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-REGISTRATIONS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-EMAIL-CONFIRMATION",
+          "retrieved_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2",
+            "b1ee933047e8de78:events/event_registration.py-chunk-3",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.5222
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5002
+            },
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.4969
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ADMIN-PARTICIPANTS",
+          "retrieved_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "admin.py",
+              "similarity_score": 0.4974
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PAYMENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-OTP",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ACCOUNT-DELETE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-PROFILE-PICTURE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-CHANGE-PASSWORD",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-EVENT-WAITLIST",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ATTENDANCE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-SMS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "summary": {
+        "total_queries": 20,
+        "positive_queries": 12,
+        "negative_queries": 8,
+        "macro_precision": 0.1389,
+        "macro_recall": 0.25,
+        "macro_f1": 0.1786,
+        "mrr": 0.3333,
+        "negative_rejection_rate": 1.0
+      },
+      "individual_results": [
+        {
+          "requirement_id": "REQ-LOGIN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/login.py-chunk-1"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/login.py",
+              "similarity_score": 0.5039
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/registration.py-chunk-1",
+            "b1ee933047e8de78:auth/registration.py-chunk-2"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-TOKEN",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5981
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5415
+            },
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5092
+            }
+          ],
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-RESET-PASSWORD",
+          "retrieved_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:auth/password_reset.py-chunk-3",
+            "b1ee933047e8de78:auth/password_reset.py-chunk-4"
+          ],
+          "retrieved_details": [
+            {
+              "file": "auth/password_reset.py",
+              "similarity_score": 0.5259
+            }
+          ],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-CREATE-EVENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-1"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-EVENTS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-2"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-UPDATE-EVENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-3"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-DELETE-EVENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_management.py-chunk-4"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-REGISTER-EVENT",
+          "retrieved_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-1",
+            "b1ee933047e8de78:events/event_registration.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5367
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-VIEW-REGISTRATIONS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-EMAIL-CONFIRMATION",
+          "retrieved_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2",
+            "b1ee933047e8de78:events/event_registration.py-chunk-3"
+          ],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:notifications/email_service.py-chunk-1",
+            "b1ee933047e8de78:notifications/email_service.py-chunk-2"
+          ],
+          "retrieved_details": [
+            {
+              "file": "notifications/email_service.py",
+              "similarity_score": 0.5222
+            },
+            {
+              "file": "events/event_registration.py",
+              "similarity_score": 0.5002
+            }
+          ],
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-ADMIN-PARTICIPANTS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [
+            "b1ee933047e8de78:admin.py-chunk-1",
+            "b1ee933047e8de78:admin.py-chunk-2"
+          ],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": true,
+          "correctly_rejected": false
+        },
+        {
+          "requirement_id": "REQ-PAYMENT",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-OTP",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ACCOUNT-DELETE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-PROFILE-PICTURE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-CHANGE-PASSWORD",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-EVENT-WAITLIST",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-ATTENDANCE",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        },
+        {
+          "requirement_id": "REQ-SMS",
+          "retrieved_ids": [],
+          "relevant_evidence_ids": [],
+          "retrieved_details": [],
+          "precision": 0.0,
+          "recall": 0.0,
+          "has_relevant_evidence": false,
+          "correctly_rejected": true
+        }
+      ]
+    }
+  ]
+}

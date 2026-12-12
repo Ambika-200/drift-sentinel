@@ -4,3 +4,4 @@ python-multipart==0.0.34
 chromadb==1.5.9
 sentence-transformers==6.3.0
 pytest==9.2.0
+rank-bm25==0.2.2

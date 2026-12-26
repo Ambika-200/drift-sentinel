@@ -2,8 +2,8 @@
 import { useState } from 'react'
 import './App.css'
 
-const API_URL = 'http://127.0.0.1:8000/trace-project-zip'
-
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const API_URL = `${API_BASE_URL.replace(/\/$/, '')}/trace-project-zip`
 function App() {
   const [requirementsFile, setRequirementsFile] = useState(null)
   const [projectZip, setProjectZip] = useState(null)

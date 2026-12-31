@@ -7,6 +7,24 @@ It combines rule-based analysis with Retrieval-Augmented Generation (RAG) techni
 
 The platform helps developers understand how software requirements relate to the actual source code and identify areas that may require further validation.
 
+## 🎥 Project Demo
+
+[▶ Watch the Drift Sentinel Demo](demo/drift-sentinel-demo.mp4)
+
+## 📸 Application Screenshots
+
+### 1. Dashboard
+![Drift Sentinel Dashboard](screenshots/Dashboard.png)
+
+### 2. Requirement Analysis
+![Requirement Analysis](screenshots/requirements.png)
+
+### 3. Evidence Tracing
+![Evidence Tracing](screenshots/evidence.png)
+
+### 4. Project Analytics
+![Project Analytics](screenshots/Analysis.png)
+
 ## Problem Statement
 
 During software development, requirements may be ambiguous, incomplete, or disconnected from actual implementation.
@@ -35,10 +53,9 @@ Drift Sentinel aims to help identify:
 12. **Recovery Planning** – Suggests actions to address identified risks.
 13. **Project Analytics** – Summarizes requirement coverage, evidence, risks, and project findings.
 14. **Interactive Dashboard** – Provides a React-based interface for uploading projects and viewing analysis results.
-15. **Retrieval Evaluation** - Compares semantic, BM25, and hybrid retrieval using Precision, Recall, F1-score, MRR, and negative-query rejection.
-
-16. **BM25 Lexical Retrieval** - Supports experimental keyword-based evidence retrieval.
-17. **Hybrid Retrieval Evaluation** - Compares semantic and lexical rankings using Reciprocal Rank Fusion.
+15. **Retrieval Evaluation** – Compares semantic, BM25, and hybrid retrieval using Precision, Recall, F1-score, MRR, and negative-query rejection.
+16. **BM25 Lexical Retrieval** – Supports experimental keyword-based evidence retrieval.
+17. **Hybrid Retrieval Evaluation** – Compares semantic and lexical rankings using Reciprocal Rank Fusion.
 
 ## Technology Stack
 
@@ -76,45 +93,45 @@ The RAG pipeline follows these steps:
 
 ```text
                  Software Requirements
-                           |
-                           v
-                  Requirement Extraction
-                           |
-                           v
-                   Requirement Analysis
-                           |
-                           v
-                    Source Code Scanning
-                           |
-                  +--------+--------+
-                  |                 |
-                  v                 v
-           Rule-Based Analysis   RAG Pipeline
-                                      |
-                                      v
-                                Code Chunking
-                                      |
-                                      v
-                                  Embeddings
-                                      |
-                                      v
-                                   ChromaDB
-                                      |
-                                      v
-                              Evidence Retrieval
-                                      |
-                                      v
-                             Evidence Verification
-                  |                 |
-                  +--------+--------+
-                           |
-                           v
+                          |
+                          v
+                 Requirement Extraction
+                          |
+                          v
+                  Requirement Analysis
+                          |
+                          v
+                   Source Code Scanning
+                          |
+                 +--------+--------+
+                 |                 |
+                 v                 v
+          Rule-Based Analysis   RAG Pipeline
+                                    |
+                                    v
+                               Code Chunking
+                                    |
+                                    v
+                                 Embeddings
+                                    |
+                                    v
+                                  ChromaDB
+                                    |
+                                    v
+                             Evidence Retrieval
+                                    |
+                                    v
+                            Evidence Verification
+                 |                 |
+                 +--------+--------+
+                          |
+                          v
                     Combined Analysis
-                           |
-                           v
-                  Risk and Project Analytics
-                           |
-                           v
+                          |
+                          v
+                Risk and Project Analytics
+                          |
+                          v
                     React Dashboard
 ```
 
@@ -296,9 +313,7 @@ python -m pytest -q
 
 ### Latest Confirmed Test Result
 
-**107 passed, 2 warnings**
-
-The two warnings are third-party ChromaDB/OpenTelemetry deprecation warnings.
+**107 passed, 1 warning**
 
 The automated test suite checks backend functionality, requirement analysis, retrieval behavior, evidence verification, and other implemented features.
 
